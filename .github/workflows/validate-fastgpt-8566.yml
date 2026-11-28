@@ -1,0 +1,32 @@
+name: Validate FastGPT service
+on:
+  push:
+    branches: ['validate/fastgpt-8566-service']
+permissions:
+  contents: read
+jobs:
+  test-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '6abab711f37443b32b81869d913d956c6172d8b9'
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - name: Install Deps
+        run: pnpm install --frozen-lockfile
+      - name: Test Service
+        env:
+          FASTGPT_TEST_SCOPE: service
+        run: pnpm test
+      - name: Upload Coverage (Service)
+        if: always() && hashFiles('packages/service/coverage/coverage-summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-service
+          path: packages/service/coverage/coverage-summary.json
